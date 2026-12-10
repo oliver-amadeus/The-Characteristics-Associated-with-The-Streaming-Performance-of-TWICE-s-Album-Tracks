@@ -1,0 +1,362 @@
+---
+title: "The Characteristics Associated with The Streaming Performance of TWICE's Album Tracks"
+author: "Oliver Amadeus (Mathematics-ONCE) and four anonymous collaborators"
+output: html_document
+date: "Edinburgh, 10 December 2026"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r load-lib, include=FALSE}
+library(tidyverse)
+library(readxl)
+library(skimr)
+library(tidymodels)
+library(hrbrthemes)
+library(here)
+library(readr)
+```
+
+```{r load-data, include=FALSE}
+twice_album_tracks_12112021 <- read_csv2(
+  here("data", "twice_album_tracks_12112026.csv")
+)
+
+twice_album_tracks_12112021_mutated <- twice_album_tracks_12112021 %>%
+  drop_na() %>%
+  mutate(
+    album_age_days = as.numeric(stream_last_updated - release_date),
+    album_age_adjusted_daily_stream = total_streams / album_age_days,
+    performer_proportion = performer_count/9,
+    member_songwriter_proportion = member_songwriter_count / overall_songwriter_count,
+    recent_stream_index = latest_daily_streams / album_age_adjusted_daily_stream,
+    release_year = lubridate::year(release_date),
+    duration_seconds = hour(duration) * 3600 + minute(duration) * 60 + second(duration),
+    has_member_songwriter = member_songwriter_count > 0,
+    ) %>%
+  group_by(album) %>%
+  mutate(
+    album_track_count = n(),
+    relative_track_position = track_no / n()
+  ) %>%
+  ungroup()
+```
+
+## Research Question
+What characteristics of TWICE's album tracks are associated with their streaming performance?
+
+## Data
+This project uses a self-compiled dataset by Oliver Amadeus comprising 124 tracks from all 11 TWICE full-length albums, covering both Korean and Japanese releases.
+
+The albums span the period from 30 October 2017 (_Twicetagram_) to 10 October 2025 (_TEN: The Story Goes On_). Streaming data were collected as of 12 November 2026, with particular attention to cumulative streams and daily streams recorded on that date, coinciding with the fifth anniversary of TWICE's third Korean album _Formula of Love: O+T=<3_.
+
+## Findings
+### Introduction
+TWICE (Korean: 트와이스) is a South Korean girl group formed by JYP Entertainment in 2015. Since their debut, the group has established a significant presence in the K-pop and broader global music industry, gaining popularity through their music releases, performances, and international fanbase.
+
+TWICE's discography encompasses a diverse range of releases across the Korean and Japanese markets, featuring tracks in Korean, Japanese, and English. This diversity makes TWICE an interesting case study for examining whether different characteristics of individual tracks are associated with their streaming performance.
+
+Previous studies have also investigated factors associated with the performance of individual music tracks on digital streaming platforms. For instance, Kaimann et al. (2021) examined factors associated with track longevity on Spotify, providing a relevant context for investigating differences in individual track performance.
+
+Given the breadth of TWICE's discography, this study focuses on tracks from full-length album releases rather than attempting to cover the group's entire catalogue. Full-length albums generally contain more tracks than EPs or mini-albums, providing a larger set of observations for examining and comparing track-level characteristics. For instance, _Formula of Love: O+T=<3_ comprises 16 tracks, offering a relatively broad range of observations within a single album.
+
+### Methods
+We conducted an exploratory observational analysis of 124 tracks from 11 TWICE albums using R. The dataset contained no missing values, and all 124 tracks were retained. Each track was treated as one observation.
+
+Our primary measure of streaming performance was the album-age-normalised streaming rate, calculated as:
+
+\[
+S_i=\frac{\text{cumulative streams}_i}{\text{days between album release and 12 November 2026}_i}.
+\]
+
+This measure accounts for differences in the time elapsed since album release. It is distinct from the daily streams recorded on the observation date and does not fully account for differences in release period or streaming history. Track duration was converted to seconds, and relative track position was calculated by dividing the track number by the number of included tracks in its album.
+
+We used counts, means, medians and boxplots to compare streaming rates across track classifications, release markets, performer arrangements, member songwriting counts, albums and release years. Medians were considered alongside means because a small number of highly streamed tracks could strongly affect the means. Scatterplots were used to examine the relationship between duration and streaming performance. Relative track position was grouped into intervals of width 0.1 for descriptive comparisons.
+
+Because streaming rates were strongly right-skewed, we applied a natural logarithmic transformation before fitting linear regression models. The first model included duration as its only predictor. The second model additionally included track classification and release market:
+
+\[
+\log(S_i)=\beta_0+\beta_1\text{Duration}_i
++\beta_2I(\text{Single}_i)
++\beta_3I(\text{Title}_i)
++\beta_4I(\text{Korean market}_i)+\varepsilon_i.
+\]
+
+B-side tracks and Japanese-market releases were the reference categories. Model fit was assessed using \(R^2\), adjusted \(R^2\), and a nested-model F-test. Residual, Q–Q, scale–location and leverage plots were inspected to assess model assumptions and potentially influential observations. Regression coefficients and their 95% confidence intervals were exponentiated to express associations as ratios of fitted geometric mean streaming rates. Statistical inference was treated as exploratory and conditional on the model assumptions.
+
+### Results
+```{r results-data, include=FALSE}
+library(dplyr)
+library(ggplot2)
+```
+
+#### General statistics
+Across 124 tracks, the mean album-age-normalised streaming rate was 26,485 streams/day and the median was 12,347, indicating right skew (Table 1). Title tracks had the highest median (62,588), followed by singles (18,877) and B-sides (8,098). Korean-market tracks had a higher median than Japanese-market tracks (19,915 versus 4,815; Figure 1).
+
+```{r results-descriptive-table, echo=FALSE}
+track_summary <- twice_album_tracks_12112021_mutated %>%
+  group_by(track_type) %>%
+  summarise(
+    Tracks = n(),
+    Mean = mean(album_age_adjusted_daily_stream),
+    Median = median(album_age_adjusted_daily_stream)
+  )
+
+knitr::kable(
+  track_summary,
+  digits = 0,
+  col.names = c("Track type", "Number of tracks", "Mean", "Median"),
+  caption = "Table 1. Streaming rates by track type (streams/day)."
+)
+```
+
+```{r results-boxplots, echo=FALSE, fig.width=8, fig.height=4, fig.cap="Figure 1. Streaming rates by track type and market (rates shown in scientific notation)."}
+par(mfrow = c(1, 2))
+
+boxplot(
+  album_age_adjusted_daily_stream ~ track_type,
+  data = twice_album_tracks_12112021_mutated,
+  log = "y",
+  xlab = "Track type",
+  ylab = "Rate (streams/day, scientific notation)",
+  main = "Track classification"
+)
+
+boxplot(
+  album_age_adjusted_daily_stream ~ market,
+  data = twice_album_tracks_12112021_mutated,
+  log = "y",
+  xlab = "Release market",
+  ylab = "Rate (streams/day, scientific notation)",
+  main = "Release market"
+)
+
+par(mfrow = c(1, 1))
+```
+
+Table 2 compares 107 group, nine solo and eight subunit tracks, reporting their means and medians. Solo and subunit medians (22,255 and 22,226) exceeded the group median (9,737), although their smaller samples limit comparisons.
+
+```{r results-performer-table, echo=FALSE}
+performer_summary <- twice_album_tracks_12112021_mutated %>%
+  group_by(performer_type) %>%
+  summarise(
+    Tracks = n(),
+    Mean = mean(album_age_adjusted_daily_stream),
+    Median = median(album_age_adjusted_daily_stream),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  performer_summary,
+  digits = 0,
+  col.names = c("Performer arrangement", "Number of tracks", "Mean", "Median"),
+  caption = "Table 2. Streaming rates by performer arrangement (streams/day)."
+)
+```
+
+Songwriting participation and relative track position showed no consistent increasing pattern.
+
+#### Variation across albums
+
+*THIS IS FOR* had the highest album mean (64,695 streams/day) and median (32,882). Figure 2 compares natural-log streaming-rate distributions: rightward curves indicate higher rates, and wider curves indicate greater dispersion. Each density is normalised separately, so peak height represents concentration rather than total streams. These differences do not isolate an independent album effect.
+
+```{r results-album-density, echo=FALSE, message=FALSE, fig.width=10, fig.height=8, fig.cap="Figure 2. Album distributions of natural-log streaming rates."}
+twice_album_tracks_12112021_mutated %>%
+  mutate(
+    log_album_age_adjusted_daily_stream =
+      log(album_age_adjusted_daily_stream)
+  ) %>%
+  ggplot(
+    aes(
+      x = log_album_age_adjusted_daily_stream,
+      fill = album
+    )
+  ) +
+  geom_density(adjust = 1.5, alpha = 0.7) +
+  facet_wrap(~album, ncol = 3) +
+  labs(
+    x = "Log streaming rate (natural logarithm)",
+    y = "Density"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(
+    legend.position = "none",
+    panel.spacing = grid::unit(0.5, "lines"),
+    strip.text = element_text(size = 8),
+    axis.text.x = element_text(size = 8)
+  )
+```
+
+#### Single-variable modelling
+We first modelled log streaming rate against duration alone.
+
+```{r model-1, include=TRUE, echo=TRUE}
+twice_album_tracks_12112021_mutated$log_streams <- log(twice_album_tracks_12112021_mutated$album_age_adjusted_daily_stream)
+
+model1 <- lm(log_streams ~ duration_seconds, data = twice_album_tracks_12112021_mutated)
+summary(model1)
+```
+
+The association was negative (coefficient = -0.01208, p = 0.00138), but the R-squared value was only 0.0807: duration explained 8.07% of observed variation. Despite statistical significance, duration alone offered limited explanatory fit (Figure 3). Figure 4 provides complementary descriptive summaries across duration bins.
+
+```{r results-duration-plot, echo=FALSE, fig.width=7, fig.height=4, fig.cap="Figure 3. Duration-only regression of log streaming rate."}
+plot(
+  twice_album_tracks_12112021_mutated$duration_seconds,
+  twice_album_tracks_12112021_mutated$log_streams,
+  xlab = "Duration (seconds)",
+  ylab = "Log streaming rate",
+  pch = 19,
+  col = "steelblue"
+)
+
+abline(model1, col = "firebrick", lwd = 2)
+```
+
+```{r results-duration-waveform, echo=FALSE, fig.width=8, fig.height=4.5, fig.cap="Figure 4. Mean and median rates across 15-second duration bins (rates shown in scientific notation)."}
+duration_bin_width <- 15
+duration_breaks <- seq(
+  floor(min(twice_album_tracks_12112021_mutated$duration_seconds) / duration_bin_width) * duration_bin_width,
+  (floor(max(twice_album_tracks_12112021_mutated$duration_seconds) / duration_bin_width) + 1) * duration_bin_width,
+  by = duration_bin_width
+)
+
+duration_groups <- cut(
+  twice_album_tracks_12112021_mutated$duration_seconds,
+  breaks = duration_breaks,
+  right = FALSE,
+  include.lowest = TRUE
+)
+duration_midpoints <- head(duration_breaks, -1) + duration_bin_width / 2
+duration_means <- tapply(
+  twice_album_tracks_12112021_mutated$album_age_adjusted_daily_stream, duration_groups, mean
+)
+duration_medians <- tapply(
+  twice_album_tracks_12112021_mutated$album_age_adjusted_daily_stream, duration_groups, median
+)
+
+plot(
+  duration_midpoints,
+  duration_means,
+  type = "o",
+  pch = 16,
+  col = "steelblue",
+  lwd = 2,
+  log = "y",
+  ylim = range(c(duration_means, duration_medians), finite = TRUE),
+  xlab = "Duration (seconds; 15-second bins)",
+  ylab = "Rate (streams/day, log scale)",
+  main = "Streaming rate by duration"
+)
+
+lines(
+  duration_midpoints,
+  duration_medians,
+  type = "o",
+  pch = 17,
+  col = "firebrick",
+  lty = 2,
+  lwd = 2
+)
+
+legend(
+  "topright",
+  legend = c("Mean", "Median"),
+  col = c("steelblue", "firebrick"),
+  lty = c(1, 2),
+  pch = c(16, 17),
+  lwd = 2,
+  bty = "n"
+)
+```
+
+#### Multivariable modelling
+
+To improve model quality, we added track classification and release market as the predictor variables alongside duration.
+
+```{r model-2, include=TRUE, echo=TRUE}
+model2 <- lm(
+  log_streams ~ duration_seconds + track_type + market,
+  data = twice_album_tracks_12112021_mutated
+)
+
+summary(model2)
+anova(model1, model2)
+```
+
+R-squared rose to 0.6428 and adjusted R-squared to 0.6308. The nested-model comparison supported improved fit (F = 62.43, p < 0.001).
+
+```{r results-coefficient-table, echo=FALSE}
+ratios <- exp(coef(model2))
+intervals <- exp(confint(model2))
+
+results_table <- data.frame(ratios, intervals)
+results_table <- results_table[-1, ]
+
+rownames(results_table) <- c(
+  "Duration: 1 second longer",
+  "Single vs B-side",
+  "Title vs B-side",
+  "Korean vs Japanese market"
+)
+
+colnames(results_table) <- c(
+  "Adjusted ratio", "Lower 95% CI", "Upper 95% CI"
+)
+
+knitr::kable(
+  results_table,
+  digits = 3,
+  caption = "Table 3. Adjusted geometric mean streaming-rate ratios (95% confidence intervals)."
+)
+```
+
+Holding other predictors constant, each additional second was associated with a 0.7% lower fitted streaming rate (p = 0.00343). Singles and title tracks had fitted rates 6.39 and 9.17 times those of B-sides; Korean-market tracks had 3.64 times those of Japanese-market tracks (Table 3).
+
+Higher R-squared demonstrates improved within-sample fit; it does not establish causality or predictive accuracy on new tracks.
+
+#### Model diagnostic comparison
+```{r results-model-diagnostics, echo=FALSE, fig.width=8, fig.height=7, fig.cap="Figure 5. Residuals-versus-fitted plots (left) and normal Q-Q plots (right). The top row shows the duration-only model; the bottom row shows the multiple regression."}
+par(mfrow = c(2, 2))
+
+plot(model1, which = 1,
+     main = "Model 1: duration only", sub.caption = "")
+plot(model1, which = 2,
+     main = "Model 1: duration only", sub.caption = "")
+
+plot(model2, which = 1,
+     main = "Model 2: multiple regression", sub.caption = "")
+plot(model2, which = 2,
+     main = "Model 2: multiple regression", sub.caption = "")
+
+par(mfrow = c(1, 1))
+```
+
+These plots assess remaining patterns, changes in residual spread and departures from a normal distribution.
+
+The duration-only model shows curvature in its residual trend and departures from the Q-Q reference line. The multiple regression has a flatter residual trend, and its residual standard error decreases from 1.118 to 0.706 on the log scale, consistent with improved within-sample fit. However, its residual spread remains uneven, and its Q-Q plot deviates from the reference line, particularly in the lower tail. These features suggest departures from constant variance and normality, so confidence intervals and significance tests require caution. These plots also cannot establish independence between tracks from the same album.
+
+### Discussion
+Track classification and release market were informative correlates of streaming performance. Title tracks and singles showed higher streaming rates, potentially reflecting greater promotional activity, visibility or playlist exposure. Similarly, differences between release markets may be related to variations in audience reach and platform usage. However, these are possible explanations rather than conclusions established by this study, as promotional activity, playlist placement and listener locations were not directly measured. Consequently, the observed associations do not establish causal relationships or confirm differences in national or regional listening preferences.
+
+The association between track duration and streaming performance should also be interpreted cautiously. Although shorter tracks had higher fitted streaming rates after accounting for track classification and release market, the model examined the overall relationship across the dataset rather than differences within individual albums. Album-level characteristics may therefore partly explain the observed association, rather than it representing a consistent relationship between track duration and streaming performance within albums. Further investigation would be needed to establish whether this pattern also occurs at the individual album level.
+
+Other descriptive findings revealed overlaps between certain track characteristics. All nine solo tracks came from the same album, both tracks crediting all nine members as songwriters were title tracks, and all title tracks occupied the first two positions in their respective albums. These overlaps make it difficult to distinguish the individual relationships of performer arrangement, songwriting participation and track position with streaming performance. The relatively small numbers of solo and subunit tracks also limit the extent to which comparisons involving these categories can be generalised.
+
+There are further limitations concerning the measurement of streaming performance. Dividing cumulative streams by album age provides a way to account for differences in album release periods, but does not fully represent the actual streaming history of individual tracks. In particular, some singles may have accumulated streams before their inclusion in an album. Streaming activity also changes over time, meaning that cumulative streams divided by album age do not necessarily represent a constant daily streaming rate. Furthermore, the latest daily streaming figures represent only one observation date, 12 November 2026, and may not reflect longer-term listening patterns. As this date coincided with the fifth anniversary of Formula of Love: O+T=<3, anniversary-related activity may also have affected the streaming figures of tracks from that album.
+
+The statistical modelling introduces additional considerations. Tracks belonging to the same album may share characteristics, meaning that their observations may not be entirely independent. Furthermore, residual diagnostics indicated that some model assumptions were not fully satisfied. These issues warrant caution when interpreting confidence intervals and significance tests, as they may affect the reliability of statistical inference.
+
+Future research could address these limitations by expanding the dataset to cover more of TWICE's discography, including EPs, mini-albums and standalone singles. This would provide a broader range of releases and allow comparisons between different release formats. Collecting streaming data at multiple time points would also provide a better understanding of how streaming activity develops over time, rather than relying on a single observation date. Where reliable data are available, additional variables such as promotional activity, playlist placements, music video views and chart performance could be incorporated to investigate potential explanations for differences in streaming performance. Recording individual track release dates alongside album release dates would further improve the measurement of streaming history, particularly for tracks released as singles before their inclusion in albums. Finally, statistical models accounting for album-level clustering could help distinguish relationships between albums from those occurring within individual albums. Extending the investigation to other artists could also help determine whether the observed patterns are specific to TWICE or are shared more widely across the music industry.
+
+Overall, this study provides an initial exploration of the characteristics associated with streaming performance across selected TWICE albums. While the findings are subject to the limitations of the dataset and analytical methods, they offer a foundation for further investigation into TWICE's discography through Mathematics, Statistics and Data Science.
+
+## References
+Kworb. _TWICE - Spotify Top Songs_. Retrieved November 13, 2026, from https://kworb.net/spotify/artist/7n2Ycct7Beij7Dj7meI4X0_songs.html.
+
+Wikipedia. _Twice_. Retrieved November 26, 2026, from https://en.wikipedia.org/wiki/Twice.
+
+Beyaz, Hasan. _TWICE Reflect On Their Record-Breaking 'THIS IS FOR' World Tour With Live Vinyl_. tmrw magazine. Retrieved November 26, 2026, from https://tmrwmagazine.com/news/twice-this-is-for-live-vinyl.
+
+Kaimann, Daniel, Tanneberg, Ilka, & Cox, Joe (2020). _“I will survive”: Online streaming and the chart survival of music tracks_. Wiley Online Library. https://onlinelibrary.wiley.com/doi/full/10.1002/mde.3226.

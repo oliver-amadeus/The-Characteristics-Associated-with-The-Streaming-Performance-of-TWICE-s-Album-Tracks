@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>The Characteristics Associated with The Streaming Performance of TWICE’s Album Tracks</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Oliver Amadeus (Mathematics-ONCE)   and four anonymous collaborators" />
+    <script src="libs/header-attrs-2.32/header-attrs.js"></script>
+    <link rel="stylesheet" href="xaringan-themer.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+.title[
+# The Characteristics Associated with The Streaming Performance of TWICE’s Album Tracks
+]
+.author[
+### Oliver Amadeus (Mathematics-ONCE) <br> and four anonymous collaborators
+]
+.date[
+### Edinburgh, 10 December 2026
+]
+
+---
+
+&lt;style&gt;
+.title-slide h1 {
+  color: #E8F0F5 !important;
+  text-shadow: 1px 1px 3px rgba(20, 43, 69, 0.35);
+}
+
+.title-slide h2,
+.title-slide h3,
+.title-slide p {
+  color: #E8F0F5 !important;
+  text-shadow: 1px 1px 2px rgba(20, 43, 69, 0.25);
+}
+
+&lt;/style&gt;
+
+
+
+
+
+
+
+
+
+
+
+# Dataset at a Glance
+- 124 track observations
+- All 11 TWICE full-length albums
+- 2 release markets: Korean and Japanese
+- 3 languages: Korean, Japanese, and English
+- Variables covering release, musical, performance, songwriting, and streaming characteristics
+
+---
+
+class: center, middle
+
+## What characteristics of TWICE's album tracks are associated with their streaming performance?
+
+---
+# Album adjusted daily stream
+$$
+S_i = \frac{\text{Cumulative streams}_i}
+{\text{Days between album release and 12 November 2026}_i}
+$$
+
+- It essentially distributes the total streams equally across the age of the album
+
+- Can be thought of as a kind of average stream
+
+- Number of streams per day
+
+---
+# The three subquestions
+- Does streaming performance differ according to track classification, release market and performer arrangement?
+
+- Are song duration, track position and member songwriting contributions associated with streaming performance?
+
+- How does streaming performance vary across the selected albums and their release periods?
+
+---
+# Track type
+.pull-left[
+&lt;table&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; track_type &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Tracks &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Mean &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Median &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; B-side &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 96 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 14181.39 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 8098.479 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Single &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 17 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 44688.20 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 18876.572 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Title &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 11 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 105728.25 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 62587.709 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+B-sides constitute the largest portion of TWICE's album tracks.
+]
+
+.pull-right[
+&lt;img src="twice-album-tracks-slides_files/figure-html/unnamed-chunk-3-1.png" alt="" width="80%" /&gt;
+- Title tracks have the fewest outliers.
+- It also has a bigger interquartile range than solo and subunit tracks, suggesting less consistency of average streams compared to the other types.
+]
+
+---
+# Release market
+.pull-left[
+&lt;img src="twice-album-tracks-slides_files/figure-html/market-plot-1.png" alt="" width="100%" /&gt;
+]
+
+.pull-right[
+- Median rate: **19,915** streams/day for Korean releases and **4,815** for Japanese releases.
+- Rates vary within both markets.
+- Release market does not identify listeners' locations.
+]
+
+---
+# Performer arrangement/type
+.pull-left[
+&lt;table&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; Performers &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Tracks &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; Median &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Group &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 107 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 9,737 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Solo &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 9 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 22,255 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; Subunit &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 8 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 22,226 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+Median streaming rate in streams/day.
+- Solo and subunit tracks have higher medians.
+- Both categories also contain less than 10 tracks.
+- All **9 solo tracks** come from one album, *TEN: The Story Goes On*.
+]
+
+.pull-right[
+&lt;img src="twice-album-tracks-slides_files/figure-html/unnamed-chunk-4-1.png" alt="" width="80%" /&gt;
+- Most of the album tracks are group tracks.
+- There are notable differences in the median values.
+- There is a bigger variation in the streaming rate of group tracks.
+- There are more outliers in group tracks.
+]
+
+---
+# Simple linear regression model
+Simple linear regression of average streams against the song duration.
+
+&lt;table&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; term &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; estimate &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; std.error &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; statistic &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; p.value &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; (Intercept) &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 11.743691 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.720802 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 16.292533 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.0000000 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; duration_seconds &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.012077 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.003690 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -3.272911 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.0013849 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+- As the song duration increases by one second, we would expect that the log of the streaming rate will decrease, on average, by 0.01208.
+- When the song duration is 0 second, the log of the streaming rate is expected to be 11.74369 — which does not make sense in this context.
+
+---
+# Multi-variable linear regression model
+.pull-left[
+&lt;table&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th style="text-align:left;"&gt; term &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; estimate &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; std.error &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; statistic &lt;/th&gt;
+   &lt;th style="text-align:right;"&gt; p.value &lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; (Intercept) &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 9.6933264 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.5090660 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 19.041394 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.0000000 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; duration_seconds &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -0.0073599 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.0024646 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; -2.986237 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.0034298 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; track_typeSingle &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.8554008 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.2020063 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 9.184865 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.0000000 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; track_typeTitle &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 2.2162099 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.2269800 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 9.763900 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.0000000 &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+   &lt;td style="text-align:left;"&gt; marketKorean &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 1.2906298 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.1428931 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 9.032137 &lt;/td&gt;
+   &lt;td style="text-align:right;"&gt; 0.0000000 &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+]
+
+---
+#Adjusted R squared values 
+.pull-left[Model 1
+
+```
+## [1] 0.07318067
+```
+]
+
+.pull-right[Model 2
+
+```
+## [1] 0.6308444
+```
+]
+
+- We see that Model 2 has a higher adjusted R-squared value compared to the Model 1.
+- Therefore, Model 2 can explain the variation found in the streaming rate better than Model 1.
+- However, Model 2 is still imperfect.
+
+---
+# Conclusion
+- *Track characteristics matter*: Song duration, track classification and release market were all significantly associated with streaming performance. In particular, shorter tracks had higher fitted streaming rates, while title tracks and singles generally exhibited higher streaming rates than other track classifications.
+
+- *Considering multiple characteristics provides a better explanation*: The multiple linear regression model explained a greater proportion of the variation in streaming rates than the simple linear regression model, suggesting that considering several track characteristics together provides a more informative account of streaming performance.
+
+- *Associations do not imply causation*: Although significant relationships were identified, the findings do not establish that these characteristics directly cause differences in streaming performance. Other factors, including promotional activity and playlist exposure, may also contribute.
+
+- *Scope for further investigation*: The findings provide an initial insight into TWICE's album tracks, but the investigation could be extended by incorporating more releases, including EPs and mini-albums, collecting streaming data over multiple time points, and exploring additional explanatory variables.
+
+---
+# Overall Takeaway
+This project demonstrates how Mathematics, Statistics and Data Science can be used to explore patterns within TWICE's discography. While our findings provide some insight into the characteristics associated with streaming performance, they also open up further opportunities to investigate the group's wider musical catalogue.
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script>var slideshow = remark.create({
+  "ratio": "16:9",
+  "highlightStyle": "github",
+  "highlightLines": true,
+  "countIncrementalSlides": false
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

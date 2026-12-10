@@ -1,0 +1,256 @@
+---
+title: "The Characteristics Associated with The Streaming Performance of TWICE's Album Tracks"
+author: "Oliver Amadeus (Mathematics-ONCE) <br> and four anonymous collaborators"
+date: "Edinburgh, 10 December 2026"
+output:
+  xaringan::moon_reader:
+    css: xaringan-themer.css
+    lib_dir: libs
+    nature:
+      ratio: "16:9"
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+---
+<style>
+.title-slide h1 {
+  color: #E8F0F5 !important;
+  text-shadow: 1px 1px 3px rgba(20, 43, 69, 0.35);
+}
+
+.title-slide h2,
+.title-slide h3,
+.title-slide p {
+  color: #E8F0F5 !important;
+  text-shadow: 1px 1px 2px rgba(20, 43, 69, 0.25);
+}
+
+</style>
+
+```{r install-package, include=FALSE, eval=FALSE}
+install.packages('xaringan')
+```
+
+```{r load-packages, include=FALSE}
+library(tidyverse)
+library(tidymodels)
+library(palmerpenguins)
+library(knitr)
+library(xaringanthemer)
+library(hrbrthemes)
+library(here)
+library(readr)
+```
+
+```{r setup, include=FALSE}
+# For better figure resolution
+knitr::opts_chunk$set(fig.retina = 3, dpi = 300, fig.width = 6, fig.asp = 0.618, out.width = "80%")
+```
+
+```{r load-data, include=FALSE}
+twice_album_tracks_12112021 <- read_csv2(
+  here("data", "twice_album_tracks_12112026.csv")
+)
+
+twice_album_tracks_12112021_mutated <- twice_album_tracks_12112021 %>%
+  drop_na() %>%
+  mutate(
+    album_age_days = as.numeric(stream_last_updated - release_date),
+    album_age_adjusted_daily_stream = total_streams / album_age_days,
+    performer_proportion = performer_count/9,
+    member_songwriter_proportion = member_songwriter_count / overall_songwriter_count,
+    recent_stream_index = latest_daily_streams / album_age_adjusted_daily_stream,
+    release_year = lubridate::year(release_date),
+    duration_seconds = hour(duration) * 3600 + minute(duration) * 60 + second(duration),
+    has_member_songwriter = member_songwriter_count > 0,
+    ) %>%
+  group_by(album) %>%
+  mutate(
+    album_track_count = n(),
+    relative_track_position = track_no / n()
+  ) %>%
+  ungroup()
+```
+
+```{r include=FALSE}
+# Background image
+style_xaringan(
+  title_slide_background_image = "slides_files/Study of Love - All Members.jpg",
+  title_slide_background_size = "cover"
+)
+```
+
+# Dataset at a Glance
+- 124 track observations
+- All 11 TWICE full-length albums
+- 2 release markets: Korean and Japanese
+- 3 languages: Korean, Japanese, and English
+- Variables covering release, musical, performance, songwriting, and streaming characteristics
+
+---
+
+class: center, middle
+
+## What characteristics of TWICE's album tracks are associated with their streaming performance?
+
+---
+# Album adjusted daily stream
+$$
+S_i = \frac{\text{Cumulative streams}_i}
+{\text{Days between album release and 12 November 2026}_i}
+$$
+
+- It essentially distributes the total streams equally across the age of the album
+
+- Can be thought of as a kind of average stream
+
+- Number of streams per day
+
+---
+# The three subquestions
+- Does streaming performance differ according to track classification, release market and performer arrangement?
+
+- Are song duration, track position and member songwriting contributions associated with streaming performance?
+
+- How does streaming performance vary across the selected albums and their release periods?
+
+---
+# Track type
+.pull-left[
+```{r warning=FALSE, out.width="100%", fig.width=4, echo= FALSE}
+kable(head(twice_album_tracks_12112021_mutated %>%
+  group_by(track_type) %>%
+  summarise(Tracks=n(),Mean=mean(album_age_adjusted_daily_stream), Median=median(album_age_adjusted_daily_stream))), format = "html")
+
+```
+
+B-sides constitute the largest portion of TWICE's album tracks.
+]
+
+.pull-right[
+```{r warning=FALSE, out.width="80%", fig.width=4, echo= FALSE}
+ggplot(data=twice_album_tracks_12112021_mutated,
+       mapping=aes(y=album_age_adjusted_daily_stream,x=track_type)) +
+  geom_boxplot() +
+  theme_bw() +
+  labs(title="Boxplots of the total streams for the different track types", y="Average Streams",x="Track Type")
+```
+- Title tracks have the fewest outliers.
+- It also has a bigger interquartile range than solo and subunit tracks, suggesting less consistency of average streams compared to the other types.
+]
+
+---
+# Release market
+.pull-left[
+```{r market-plot, echo=FALSE, warning=FALSE, fig.width=4.4, fig.height=3.3, fig.asp=NULL, out.width="100%"}
+ggplot(twice_album_tracks_12112021_mutated,
+       aes(x = market, y = album_age_adjusted_daily_stream)) +
+  geom_boxplot(fill = "lightblue") +
+  scale_y_log10() +
+  labs(x = "Release market", y = "Streams/day (log scale)") +
+  theme_bw(base_size = 14)
+```
+]
+
+.pull-right[
+- Median rate: **19,915** streams/day for Korean releases and **4,815** for Japanese releases.
+- Rates vary within both markets.
+- Release market does not identify listeners' locations.
+]
+
+---
+# Performer arrangement/type
+.pull-left[
+```{r performer-table, echo=FALSE, message=FALSE}
+performer_summary <- twice_album_tracks_12112021_mutated %>%
+  group_by(performer_type) %>%
+  summarise(
+    Tracks = n(),
+    Median = median(album_age_adjusted_daily_stream)
+  )
+
+knitr::kable(
+  performer_summary,
+  format = "html",
+  digits = 0,
+  format.args = list(big.mark = ","),
+  col.names = c("Performers", "Tracks", "Median")
+)
+```
+
+Median streaming rate in streams/day.
+- Solo and subunit tracks have higher medians.
+- Both categories also contain less than 10 tracks.
+- All **9 solo tracks** come from one album, *TEN: The Story Goes On*.
+]
+
+.pull-right[
+```{r warning=FALSE, out.width="80%", fig.width=8, echo=FALSE}
+ggplot(data=twice_album_tracks_12112021_mutated,
+       mapping=aes(x=performer_type, y=album_age_adjusted_daily_stream)) +
+  geom_boxplot() +
+  theme_bw() +
+  labs(title="Boxplots for the different perfomer types",x="Performer Types",y="Average Streams")
+```
+- Most of the album tracks are group tracks.
+- There are notable differences in the median values.
+- There is a bigger variation in the streaming rate of group tracks.
+- There are more outliers in group tracks.
+]
+
+---
+# Simple linear regression model
+Simple linear regression of average streams against the song duration.
+
+```{r warning=FALSE, out.width="100%", fig.width=8, echo=FALSE}
+df <- twice_album_tracks_12112021_mutated
+df$log_streams <- log(df$album_age_adjusted_daily_stream)
+
+model1 <- lm(log_streams ~ duration_seconds, data = df)
+kable(head(model1 %>%tidy()), format="html")
+
+```
+
+- As the song duration increases by one second, we would expect that the log of the streaming rate will decrease, on average, by 0.01208.
+- When the song duration is 0 second, the log of the streaming rate is expected to be 11.74369 — which does not make sense in this context.
+
+---
+# Multi-variable linear regression model
+.pull-left[
+```{r warning=FALSE, out.width="100%", fig.width=8, echo=FALSE}
+model2 <- lm(log_streams ~ duration_seconds + track_type + market, data = df)
+kable(head(model2 %>% tidy()), format= "html")
+```
+]
+
+---
+#Adjusted R squared values 
+.pull-left[Model 1
+```{r, echo=FALSE}
+glance(model1)$adj.r.squared
+```
+]
+
+.pull-right[Model 2
+```{r, echo=FALSE}
+glance(model2)$adj.r.squared
+```
+]
+
+- We see that Model 2 has a higher adjusted R-squared value compared to the Model 1.
+- Therefore, Model 2 can explain the variation found in the streaming rate better than Model 1.
+- However, Model 2 is still imperfect.
+
+---
+# Conclusion
+- *Track characteristics matter*: Song duration, track classification and release market were all significantly associated with streaming performance. In particular, shorter tracks had higher fitted streaming rates, while title tracks and singles generally exhibited higher streaming rates than other track classifications.
+
+- *Considering multiple characteristics provides a better explanation*: The multiple linear regression model explained a greater proportion of the variation in streaming rates than the simple linear regression model, suggesting that considering several track characteristics together provides a more informative account of streaming performance.
+
+- *Associations do not imply causation*: Although significant relationships were identified, the findings do not establish that these characteristics directly cause differences in streaming performance. Other factors, including promotional activity and playlist exposure, may also contribute.
+
+- *Scope for further investigation*: The findings provide an initial insight into TWICE's album tracks, but the investigation could be extended by incorporating more releases, including EPs and mini-albums, collecting streaming data over multiple time points, and exploring additional explanatory variables.
+
+---
+# Overall Takeaway
+This project demonstrates how Mathematics, Statistics and Data Science can be used to explore patterns within TWICE's discography. While our findings provide some insight into the characteristics associated with streaming performance, they also open up further opportunities to investigate the group's wider musical catalogue.
